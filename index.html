@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="calculator">
+        <h1>Calculator</h1>
+
+        <div class="screen">
+            <p id="expression"></p>
+            <output id="result" aria-live="polite">0</output>
+        </div>
+
+        <div class="controls">
+            <button type="button" class="utility" onclick="clearCalculator()" aria-label="Clear all">AC</button>
+            <button type="button" class="utility" onclick="deleteDigit()" aria-label="Delete last digit">⌫</button>
+        </div>
+
+        <div class="keypad">
+            <button type="button" class="number" onclick="enterNumber('7')">7</button>
+            <button type="button" class="number" onclick="enterNumber('8')">8</button>
+            <button type="button" class="number" onclick="enterNumber('9')">9</button>
+            <button type="button" class="operator" onclick="selectOperator('÷')" aria-label="Divide">÷</button>
+
+            <button type="button" class="number" onclick="enterNumber('4')">4</button>
+            <button type="button" class="number" onclick="enterNumber('5')">5</button>
+            <button type="button" class="number" onclick="enterNumber('6')">6</button>
+            <button type="button" class="operator" onclick="selectOperator('×')" aria-label="Multiply">×</button>
+
+            <button type="button" class="number" onclick="enterNumber('1')">1</button>
+            <button type="button" class="number" onclick="enterNumber('2')">2</button>
+            <button type="button" class="number" onclick="enterNumber('3')">3</button>
+            <button type="button" class="operator" onclick="selectOperator('−')" aria-label="Subtract">−</button>
+
+            <button type="button" class="number" onclick="enterNumber('0')">0</button>
+            <button type="button" class="number" onclick="enterNumber('.')" aria-label="Decimal point">.</button>
+            <button type="button" class="equals" onclick="calculate()" aria-label="Equals">=</button>
+            <button type="button" class="operator" onclick="selectOperator('+')" aria-label="Add">+</button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
