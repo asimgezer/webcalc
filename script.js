@@ -156,9 +156,17 @@ function fitText(element) {
     // Measure the text at its normal size, then shrink it only when needed.
     element.style.fontSize = '';
 
-    if (element.clientWidth > 0 && element.scrollWidth > element.clientWidth) {
+    if (element.clientWidth === 0) {
+        return;
+    }
+
+    const textRange = document.createRange();
+    textRange.selectNodeContents(element);
+    const textWidth = textRange.getBoundingClientRect().width;
+
+    if (textWidth > element.clientWidth) {
         const fontSize = parseFloat(window.getComputedStyle(element).fontSize);
-        const fittedSize = fontSize * element.clientWidth / element.scrollWidth;
+        const fittedSize = fontSize * element.clientWidth / textWidth;
         element.style.fontSize = Math.max(10, Math.floor(fittedSize)) + 'px';
     }
 }
