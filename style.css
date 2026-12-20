@@ -5,6 +5,7 @@
 body {
     margin: 0;
     min-height: 100vh;
+    min-height: 100dvh;
     display: grid;
     place-items: center;
     padding: 20px;
@@ -31,6 +32,7 @@ h1 {
 
 .screen {
     min-height: 130px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -39,7 +41,13 @@ h1 {
     background: #151a16;
     color: #f7f5eb;
     text-align: right;
-    overflow-wrap: anywhere;
+}
+
+#expression, #result {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 #expression {
@@ -59,7 +67,7 @@ h1 {
 
 .controls {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     margin: 16px 0 10px;
 }
@@ -74,10 +82,15 @@ button {
     border: 0;
     border-radius: 16px;
     min-width: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     font: inherit;
     font-size: 28px;
     font-weight: 600;
+    line-height: 1;
     transition: filter 0.15s, transform 0.15s;
 }
 
@@ -101,12 +114,33 @@ button {
 }
 
 .utility {
-    display: grid;
-    place-items: center;
     min-height: 44px;
     background: #393d38;
     color: #e8e5dc;
     font-size: 17px;
+}
+
+.key-icon {
+    display: block;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.key-icon circle {
+    fill: currentColor;
+    stroke: none;
+}
+
+.utility .key-icon {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
 }
 
 button:hover {
@@ -133,5 +167,86 @@ button:focus-visible {
 
     .keypad, .controls {
         gap: 8px;
+    }
+}
+
+@media (max-height: 650px) {
+    body {
+        padding: 10px;
+    }
+
+    .calculator {
+        padding: 16px;
+    }
+
+    h1 {
+        margin-bottom: 12px;
+        font-size: 18px;
+    }
+
+    .screen {
+        min-height: 92px;
+        padding: 12px;
+    }
+
+    #expression {
+        min-height: 17px;
+        margin-bottom: 5px;
+        font-size: 14px;
+    }
+
+    #result {
+        font-size: 36px;
+    }
+
+    .controls {
+        margin: 10px 0 8px;
+    }
+
+    .keypad, .controls {
+        gap: 8px;
+    }
+
+    .keypad button {
+        aspect-ratio: auto;
+        height: clamp(44px, 10vh, 60px);
+        height: clamp(44px, 10dvh, 60px);
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .calculator {
+        max-width: 680px;
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        grid-template-areas:
+            "heading keypad"
+            "screen keypad"
+            "controls keypad";
+        gap: 10px;
+    }
+
+    h1 {
+        grid-area: heading;
+        margin: 0;
+    }
+
+    .screen {
+        grid-area: screen;
+    }
+
+    .controls {
+        grid-area: controls;
+        margin: 0;
+    }
+
+    .keypad {
+        grid-area: keypad;
+        align-self: center;
+    }
+
+    .keypad button {
+        height: clamp(44px, 13vh, 60px);
+        height: clamp(44px, 13dvh, 60px);
     }
 }

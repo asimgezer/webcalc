@@ -1,19 +1,33 @@
 const display = document.getElementById('result');
 const expression = document.getElementById('expression');
+const MAX_INPUT_DIGITS = 18;
 
 let currentNumber = '0';
+let currentResult = null;
 let firstNumber = null;
+let firstNumberText = '';
 let operator = null;
 let waitingForNumber = false;
+let inputLimitReached = false;
+
+function startNewNumber() {
+    currentNumber = '0';
+    currentResult = null;
+    waitingForNumber = false;
+    inputLimitReached = false;
+
+    if (operator === null) {
+        expression.textContent = '';
+    }
+}
 
 function enterNumber(digit) {
-    if (waitingForNumber || currentNumber === 'Error') {
-        currentNumber = '0';
-        waitingForNumber = false;
+    if (inputLimitReached) {
+        return;
+    }
 
-        if (operator === null) {
-            expression.textContent = '';
-        }
+    if (waitingForNumber || currentNumber === 'Error') {
+        startNewNumber();
     }
 
     if (digit === '.') {
@@ -22,14 +36,47 @@ function enterNumber(digit) {
         }
     } else if (currentNumber === '0') {
         currentNumber = digit;
+    } else if (currentNumber === '-0') {
+        currentNumber = '-' + digit;
+    } else if (currentNumber.replace(/[-.]/g, '').length >= MAX_INPUT_DIGITS) {
+        inputLimitReached = true;
+        expression.textContent = 'Maximum 18 digits. Delete to edit.';
     } else {
         currentNumber += digit;
     }
 
-    display.textContent = currentNumber;
+    refreshDisplay();
+}
+
+function toggleSign() {
+    if (inputLimitReached) {
+        return;
+    }
+
+    if (currentResult !== null && operator === null) {
+        currentResult = makeFraction(-currentResult.numerator, currentResult.denominator);
+        currentNumber = formatFraction(currentResult);
+        expression.textContent = '';
+    } else {
+        if (waitingForNumber || currentNumber === 'Error') {
+            startNewNumber();
+        }
+
+        if (currentNumber.startsWith('-')) {
+            currentNumber = currentNumber.slice(1);
+        } else {
+            currentNumber = '-' + currentNumber;
+        }
+    }
+
+    refreshDisplay();
 }
 
 function selectOperator(nextOperator) {
+    if (inputLimitReached) {
+        return;
+    }
+
     if (operator !== null && !waitingForNumber) {
         calculate();
     }
@@ -38,57 +85,47 @@ function selectOperator(nextOperator) {
         return;
     }
 
-    firstNumber = Number(currentNumber);
+    firstNumber = currentResult ?? parseDecimal(currentNumber);
+    firstNumberText = currentNumber;
     operator = nextOperator;
     waitingForNumber = true;
-    expression.textContent = currentNumber + ' ' + operator;
+    expression.textContent = firstNumberText + ' ' + operator;
+    refreshDisplay();
 }
 
 function calculate() {
-    if (operator === null || waitingForNumber) {
+    if (operator === null || waitingForNumber || inputLimitReached) {
         return;
     }
 
-    const secondNumber = Number(currentNumber);
-    let result;
+    const secondNumber = parseDecimal(currentNumber);
+    currentResult = calculateFraction(firstNumber, operator, secondNumber);
+    expression.textContent = firstNumberText + ' ' + operator + ' ' + currentNumber + ' =';
 
-    if (operator === '+') {
-        result = firstNumber + secondNumber;
-    } else if (operator === '−') {
-        result = firstNumber - secondNumber;
-    } else if (operator === '×') {
-        result = firstNumber * secondNumber;
-    } else if (operator === '÷') {
-        result = firstNumber / secondNumber;
-    }
-
-    expression.textContent = firstNumber + ' ' + operator + ' ' + currentNumber + ' =';
-
-    if (!Number.isFinite(result)) {
+    if (currentResult === null) {
         currentNumber = 'Error';
-
-        if (operator === '÷' && secondNumber === 0) {
-            expression.textContent = 'Cannot divide by zero';
-        }
-    } else if (Number.isInteger(result)) {
-        currentNumber = String(result);
+        expression.textContent = 'Cannot divide by zero';
     } else {
-        currentNumber = String(Number(result.toPrecision(15)));
+        currentNumber = formatFraction(currentResult);
     }
 
     firstNumber = null;
+    firstNumberText = '';
     operator = null;
     waitingForNumber = true;
-    display.textContent = currentNumber;
+    refreshDisplay();
 }
 
 function clearCalculator() {
     currentNumber = '0';
+    currentResult = null;
     firstNumber = null;
+    firstNumberText = '';
     operator = null;
     waitingForNumber = false;
+    inputLimitReached = false;
     expression.textContent = '';
-    display.textContent = currentNumber;
+    refreshDisplay();
 }
 
 function deleteDigit() {
@@ -96,6 +133,40 @@ function deleteDigit() {
         return;
     }
 
-    currentNumber = currentNumber.slice(0, -1) || '0';
-    display.textContent = currentNumber;
+    if (inputLimitReached) {
+        inputLimitReached = false;
+        expression.textContent = operator === null ? '' : firstNumberText + ' ' + operator;
+    }
+
+    currentNumber = currentNumber.slice(0, -1);
+
+    if (currentNumber === '' || currentNumber === '-') {
+        currentNumber = '0';
+    }
+
+    refreshDisplay();
 }
+
+function refreshDisplay() {
+    display.textContent = currentNumber;
+    fitDisplay();
+}
+
+function fitText(element) {
+    // Measure the text at its normal size, then shrink it only when needed.
+    element.style.fontSize = '';
+
+    if (element.clientWidth > 0 && element.scrollWidth > element.clientWidth) {
+        const fontSize = parseFloat(window.getComputedStyle(element).fontSize);
+        const fittedSize = fontSize * element.clientWidth / element.scrollWidth;
+        element.style.fontSize = Math.max(10, Math.floor(fittedSize)) + 'px';
+    }
+}
+
+function fitDisplay() {
+    fitText(expression);
+    fitText(display);
+}
+
+window.addEventListener('resize', fitDisplay);
+fitDisplay();
