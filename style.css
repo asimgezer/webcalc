@@ -101,6 +101,8 @@ button {
 }
 
 .utility {
+    display: grid;
+    place-items: center;
     min-height: 44px;
     background: #393d38;
     color: #e8e5dc;
